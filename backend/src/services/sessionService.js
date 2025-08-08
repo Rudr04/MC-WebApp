@@ -4,12 +4,12 @@ const { logger } = require('../utils/logger');
 
 class SessionService {
   async getActiveSessionsCount() {
-    const snapshot = await db.ref(FIREBASE_PATHS.ACTIVE_SESSIONS).once('value');
+    const snapshot = await db.ref(FIREBASE_PATHS.ACTIVE_USERS_PARTICIPANTS).once('value');
     return snapshot.numChildren();
   }
 
   async hasActiveHostSession() {
-    const countSnapshot = await db.ref(FIREBASE_PATHS.ACTIVE_HOST_COUNT).once('value');
+    const countSnapshot = await db.ref(FIREBASE_PATHS.ACTIVE_USERS_COUNTS_HOSTS).once('value');
     const count = countSnapshot.val() || 0;
     return count > 0;
   }
@@ -20,12 +20,12 @@ class SessionService {
     // Set session ended flag
     await db.ref(FIREBASE_PATHS.SESSION_ENDED).set(true);
     
-    // Clear all sessions and reset counters
+    // Clear all sessions and reset counters using new structure
     await Promise.all([
-      db.ref(FIREBASE_PATHS.ACTIVE_SESSIONS).remove(),
-      db.ref(FIREBASE_PATHS.ACTIVE_HOSTS).remove(),
-      db.ref(FIREBASE_PATHS.ACTIVE_PARTICIPANT_COUNT).set(0),
-      db.ref(FIREBASE_PATHS.ACTIVE_HOST_COUNT).set(0)
+      db.ref(FIREBASE_PATHS.ACTIVE_USERS_PARTICIPANTS).remove(),
+      db.ref(FIREBASE_PATHS.ACTIVE_USERS_HOSTS).remove(),
+      db.ref(FIREBASE_PATHS.ACTIVE_USERS_COUNTS_PARTICIPANTS).set(0),
+      db.ref(FIREBASE_PATHS.ACTIVE_USERS_COUNTS_HOSTS).set(0)
     ]);
 
     logger.info('Session ended successfully');
@@ -38,6 +38,7 @@ class SessionService {
       hasActiveHost: await this.hasActiveHostSession()
     };
   }
+
 }
 
 module.exports = new SessionService();

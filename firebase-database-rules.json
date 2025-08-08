@@ -24,24 +24,30 @@
       }
     },
     
-    "activeSessions": {
+    "activeUsers": {
       ".read": "auth != null",
-      ".write": "auth != null"
+      "hosts": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.token.role == 'host' || auth.token.role == 'co-host')"
+      },
+      "participants": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "counts": {
+        ".read": "auth != null",
+        "hosts": {
+          ".write": "auth != null && (auth.token.role == 'host' || auth.token.role == 'co-host')"
+        },
+        "participants": {
+          ".write": "auth != null"
+        }
+      }
     },
     
     "users": {
       ".read": "auth != null",
       ".write": "auth != null"
-    },
-    
-    "activeHosts": {
-      ".read": "auth != null",
-      ".write": "auth != null && (auth.token.role == 'host' || auth.token.role == 'co-host')"
-    },
-    
-    "activeHostCount": {
-      ".read": "auth != null",
-      ".write": "auth != null && (auth.token.role == 'host' || auth.token.role == 'co-host')"
     },
     
     "sessionEnded": {

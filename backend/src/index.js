@@ -7,7 +7,6 @@ const compression = require('compression');
 const { logger } = require('./utils/logger');
 const { errorHandler } = require('./middleware/error');
 const { generalApiLimiter } = require('./middleware/rateLimit');
-const sessionMonitor = require('./services/sessionMonitor');
 const authRoutes = require('./routes/auth');
 const sessionRoutes = require('./routes/session');
 const chatRoutes = require('./routes/chat');
@@ -22,8 +21,11 @@ app.use(compression());
 
 // CORS configuration
 app.use(cors({
-  origin: process.env.FRONTEND_URL,
-  credentials: true
+  origin: process.env.FRONTEND_URL || 'http://localhost:8080',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  optionsSuccessStatus: 200
 }));
 
 // Body parsing
@@ -50,16 +52,11 @@ app.use(errorHandler);
 // Start server
 app.listen(PORT, () => {
   logger.info(`Server running on port http://localhost:${PORT}`);
-  
-  // Start session monitor after server is ready
-  sessionMonitor.start();
-  logger.info('Session monitor started');
 });
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
   logger.info('SIGTERM signal received: closing HTTP server');
-  sessionMonitor.stop();
   app.close(() => {
     logger.info('HTTP server closed');
   });
@@ -67,6 +64,5 @@ process.on('SIGTERM', () => {
 
 process.on('SIGINT', () => {
   logger.info('SIGINT signal received: closing HTTP server');
-  sessionMonitor.stop();
   process.exit(0);
 });

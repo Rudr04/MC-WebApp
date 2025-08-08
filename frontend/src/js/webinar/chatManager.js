@@ -240,8 +240,8 @@ class ChatManager {
   }
 
   async updateParticipantCount() {
-    // Use activeParticipantCount for better performance
-    const activeParticipantCountRef = this.database.ref('activeParticipantCount');
+    // Use new activeUsers/counts/participants path
+    const activeParticipantCountRef = this.database.ref('activeUsers/counts/participants');
     
     activeParticipantCountRef.on('value', (snapshot) => {
       const count = snapshot.val() || 0;

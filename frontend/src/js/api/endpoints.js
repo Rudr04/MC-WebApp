@@ -18,9 +18,7 @@ const ENDPOINTS = {
   SESSION: {
     GET_COUNT: `${API_VERSION}/session/count`,
     GET_STATUS: `${API_VERSION}/session/status`,
-    END_SESSION: `${API_VERSION}/session/end`,
-    HEARTBEAT: `${API_VERSION}/session/heartbeat`,
-    BEACON: `${API_VERSION}/session/beacon`
+    END_SESSION: `${API_VERSION}/session/end`
   },
   
   // Chat endpoints
@@ -33,6 +31,7 @@ const ENDPOINTS = {
   STREAM: {
     GET_CONFIG: `${API_VERSION}/stream/config`
   },
+  
   
   // Health check (no API prefix)
   HEALTH: '/health'
